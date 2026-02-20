@@ -15,11 +15,6 @@ const CATEGORIES = [
     { id: 'other', name: 'Other', icon: '📋' }
 ];
 
-const KERALA_LOCATIONS = [
-    "Thiruvananthapuram, Palayam", "Kochi, Edappally", "Kozhikode, Mananchira",
-    "Thrissur, Round North", "Kollam, Chinnakada", "Alappuzha, Beach Rd",
-    "Kannur, Fort Rd", "Kottayam, Thirunakkara"
-];
 
 // Officers Data Removed - Admin Only System
 
@@ -156,7 +151,7 @@ const ReportController = {
 
             try {
                 // 🔑 REPLACE WITH YOUR OPEN CAGE API KEY
-                const API_KEY = "PASTE_YOUR_OPENCAGE_KEY_HERE";
+                const API_KEY = "2ade2b797aac4805a16cece37c994617";
 
                 const response = await fetch(
                     `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${API_KEY}`
@@ -467,4 +462,5 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
 
