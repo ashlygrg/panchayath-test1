@@ -138,20 +138,67 @@ const ReportController = {
     },
 
     detectLocation: () => {
-        const btn = document.querySelector('#loc-auto button');
-        btn.innerText = "🛰️ Locating...";
+    const btn = document.querySelector('#loc-auto button');
+    btn.innerText = "🛰️ Locating...";
+    btn.disabled = true;
 
-        setTimeout(() => {
-            // Mock Location
-            const randLoc = KERALA_LOCATIONS[Math.floor(Math.random() * KERALA_LOCATIONS.length)];
-            const lat = (8 + Math.random() * 2).toFixed(4);
-            const lng = (76 + Math.random() * 1).toFixed(4);
+    if (!navigator.geolocation) {
+        alert("Geolocation is not supported by this browser.");
+        btn.innerText = "📍 Detect My Location";
+        btn.disabled = false;
+        return;
+    }
 
-            document.getElementById('detected-address').innerText = `✅ Found: ${randLoc} (${lat}, ${lng})`;
-            document.getElementById('final-location').value = randLoc;
+    navigator.geolocation.getCurrentPosition(
+        async (position) => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+
+            try {
+                // 🔑 REPLACE WITH YOUR OPEN CAGE API KEY
+                const API_KEY = "PASTE_YOUR_OPENCAGE_KEY_HERE";
+
+                const response = await fetch(
+                    `https://api.opencagedata.com/geocode/v1/json?q=${lat}+${lng}&key=${API_KEY}`
+                );
+
+                const data = await response.json();
+
+                if (data.results && data.results.length > 0) {
+                    const address = data.results[0].formatted;
+
+                    document.getElementById('detected-address').innerText =
+                        `✅ ${address}`;
+
+                    document.getElementById('final-location').value = address;
+                } else {
+                    throw new Error("No address found");
+                }
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('detected-address').innerText =
+                    `📍 Coordinates: ${lat}, ${lng}`;
+                document.getElementById('final-location').value =
+                    `${lat}, ${lng}`;
+            }
+
             btn.innerText = "📍 Detect Again";
-        }, 1500);
-    },
+            btn.disabled = false;
+        },
+        (error) => {
+            alert("Location permission denied or unavailable.");
+            btn.innerText = "📍 Detect My Location";
+            btn.disabled = false;
+        },
+        {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0
+        }
+    );
+},
+    
 
     manualLocationInput: (el) => {
         document.getElementById('final-location').value = el.value;
@@ -420,3 +467,4 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+
